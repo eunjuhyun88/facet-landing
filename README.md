@@ -11,11 +11,16 @@ website that stays at 60fps on a mid-range phone.
 ## Stack
 
 - **Vite 6** + **React 19** + **TypeScript**
-- **Three.js** via **@react-three/fiber** + **@react-three/drei** — faceted
-  transmission-glass hero, procedural studio lighting (no external HDRI),
-  adaptive GPU particle field
+- **Three.js** via **@react-three/fiber** + **@react-three/drei** — a GPU
+  particle-sphere hero (custom round-point shader, fibonacci distribution) with
+  pointer parallax and an adaptive point budget
+- **@react-three/postprocessing** — UnrealBloom + vignette for the cinematic glow
+  (desktop only; phones use the raw additive points)
 - **Framer Motion** — scroll reveals, staggered headlines, count-ups, 3D card tilt
 - **Lenis** — buttery smooth scroll (auto-disabled under `prefers-reduced-motion`)
+
+Design language: near-black canvas, a single teal accent, refined editorial
+type — restrained and cinematic rather than loud.
 
 ## What makes it mobile-first (not mobile-maybe)
 
@@ -23,7 +28,7 @@ Mobile responsiveness is the product's whole pitch, so the build practises it:
 
 | Concern | How it's handled |
 | --- | --- |
-| GPU cost | `useIsMobile()` swaps the transmission shader for a cheap PBR material, caps DPR, and cuts the particle budget (2200 → 600 → 0). |
+| GPU cost | `useIsMobile()` drops bloom/post-processing, caps DPR, and cuts the particle budget (4800 → 2200 → 1200). |
 | Battery | The render loop **parks itself** (`frameloop="never"`) the moment the hero scrolls off-screen, via `IntersectionObserver`. |
 | Touch | Pointer-parallax and card-tilt are disabled on `pointer: coarse`; the hero canvas is `pointer-events: none` so the page always scrolls. |
 | Reduced motion | Smooth scroll, float, parallax and count-ups all respect `prefers-reduced-motion`. |

@@ -46,39 +46,39 @@ export const STEPS = [
 export const LIBRARY = [
   {
     tag: "HERO / 3D",
-    title: "Faceted Crystal Hero",
-    desc: "Transmission-glass centerpiece with pointer parallax and an adaptive quality ladder.",
-    accent: "var(--violet)",
+    title: "Particle Sphere Hero",
+    desc: "A GPU point-cloud centerpiece with bloom, pointer parallax and an adaptive quality ladder.",
+    accent: "#46e6bd",
   },
   {
     tag: "SCROLL",
     title: "Pinned Scene Sequence",
     desc: "Scroll-scrubbed camera moves that degrade gracefully to fades on low-power devices.",
-    accent: "var(--cyan)",
+    accent: "#5eead4",
   },
   {
     tag: "PARTICLES",
     title: "GPU Particle Field",
     desc: "Instanced points with a density that scales to the device — never a dropped frame.",
-    accent: "var(--magenta)",
+    accent: "#2bd0a6",
   },
   {
     tag: "LAYOUT",
     title: "Editorial Grid System",
     desc: "Fluid type and intrinsic grids that reflow from 8K displays down to a 320px phone.",
-    accent: "var(--violet)",
+    accent: "#46e6bd",
   },
   {
     tag: "MOTION",
     title: "Scroll Choreography",
     desc: "Reveal, stagger and parallax primitives wired to a single smooth-scroll engine.",
-    accent: "var(--cyan)",
+    accent: "#5eead4",
   },
   {
     tag: "SHADER",
     title: "Iridescent Material Kit",
     desc: "Hand-tuned PBR + thin-film shaders that read as premium without melting the GPU.",
-    accent: "var(--magenta)",
+    accent: "#2bd0a6",
   },
 ] as const;
 
