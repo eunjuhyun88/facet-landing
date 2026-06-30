@@ -8,6 +8,12 @@ interface Props {
   reduced: boolean;
 }
 
+const RADIUS = 3.3;
+const BRANCHES = 4;
+const SPIN = 0.95;
+const RANDOMNESS = 0.34;
+const RAND_POWER = 2.6;
+
 const vertex = /* glsl */ `
   uniform float uTime;
   uniform float uSize;
@@ -20,15 +26,9 @@ const vertex = /* glsl */ `
 
   void main() {
     vColor = aColor;
-    // gentle breathing along the radial direction
-    vec3 dir = normalize(position);
-    float pulse = sin(uTime * 0.6 + aPhase) * 0.06;
-    vec3 pos = position + dir * pulse;
-
-    vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
     gl_Position = projectionMatrix * mv;
-
-    vTwinkle = 0.6 + 0.4 * sin(uTime * 1.6 + aPhase * 3.0);
+    vTwinkle = 0.65 + 0.35 * sin(uTime * 1.5 + aPhase * 4.0);
     gl_PointSize = uSize * aScale * uPixelRatio * (1.0 / -mv.z);
   }
 `;
@@ -36,19 +36,16 @@ const vertex = /* glsl */ `
 const fragment = /* glsl */ `
   varying vec3 vColor;
   varying float vTwinkle;
-
   void main() {
     float d = length(gl_PointCoord - vec2(0.5));
     if (d > 0.5) discard;
     float alpha = smoothstep(0.5, 0.08, d);
-    // small bright core for bloom to catch
-    float core = smoothstep(0.16, 0.0, d) * 0.35;
-    vec3 col = vColor + core;
-    gl_FragColor = vec4(col, alpha * vTwinkle * 0.58);
+    float core = smoothstep(0.18, 0.0, d) * 0.4;
+    gl_FragColor = vec4(vColor + core, alpha * vTwinkle * 0.62);
   }
 `;
 
-export function ParticleSphere({ count, interactive, reduced }: Props) {
+export function Galaxy({ count, interactive, reduced }: Props) {
   const group = useRef<THREE.Group>(null);
   const mat = useRef<THREE.ShaderMaterial>(null);
 
@@ -58,41 +55,32 @@ export function ParticleSphere({ count, interactive, reduced }: Props) {
     const phases = new Float32Array(count);
     const colors = new Float32Array(count * 3);
 
-    const white = new THREE.Color("#e9fff8");
-    const teal = new THREE.Color("#46e6bd");
-    const golden = Math.PI * (3 - Math.sqrt(5));
+    const inside = new THREE.Color("#eafff9");
+    const outside = new THREE.Color("#1aa886");
+    const rand = (r: number) =>
+      Math.pow(Math.random(), RAND_POWER) * (Math.random() < 0.5 ? 1 : -1) * RANDOMNESS * r;
 
     for (let i = 0; i < count; i++) {
-      // ~90% form a clean shell (fibonacci sphere), rest scatter in the volume
-      const shell = Math.random() < 0.9;
-      const r = shell ? 2.3 : 0.9 + Math.random() * 1.4;
-      let x, y, z;
-      if (shell) {
-        const t = i / count;
-        const inc = Math.acos(1 - 2 * t);
-        const az = golden * i;
-        x = Math.sin(inc) * Math.cos(az);
-        y = Math.sin(inc) * Math.sin(az);
-        z = Math.cos(inc);
-      } else {
-        const u = Math.random() * 2 - 1;
-        const a = Math.random() * Math.PI * 2;
-        const s = Math.sqrt(1 - u * u);
-        x = s * Math.cos(a);
-        y = u;
-        z = s * Math.sin(a);
-      }
-      positions[i * 3] = x * r;
-      positions[i * 3 + 1] = y * r;
-      positions[i * 3 + 2] = z * r;
+      const r = Math.random() * RADIUS;
+      const branch = ((i % BRANCHES) / BRANCHES) * Math.PI * 2;
+      const spin = r * SPIN;
 
-      scales[i] = shell ? 3 + Math.random() * 5 : 2 + Math.random() * 3;
-      phases[i] = Math.random() * Math.PI * 2;
+      const x = Math.cos(branch + spin) * r + rand(r);
+      const y = rand(r) * 0.4;
+      const z = Math.sin(branch + spin) * r + rand(r);
+      positions[i * 3] = x;
+      positions[i * 3 + 1] = y;
+      positions[i * 3 + 2] = z;
 
-      const c = Math.random() < 0.22 ? teal : white;
+      const c = inside.clone().lerp(outside, Math.min(r / RADIUS, 1));
       colors[i * 3] = c.r;
       colors[i * 3 + 1] = c.g;
       colors[i * 3 + 2] = c.b;
+
+      // brighter, bigger toward the core → bloom reads as a glowing centre
+      const coreBias = 1 - r / RADIUS;
+      scales[i] = 2 + Math.random() * 4 + coreBias * 5;
+      phases[i] = Math.random() * Math.PI * 2;
     }
     return { positions, scales, phases, colors };
   }, [count]);
@@ -100,7 +88,7 @@ export function ParticleSphere({ count, interactive, reduced }: Props) {
   const uniforms = useMemo(
     () => ({
       uTime: { value: 0 },
-      uSize: { value: 13 },
+      uSize: { value: 10 },
       uPixelRatio: { value: Math.min(typeof window !== "undefined" ? window.devicePixelRatio : 1, 2) },
     }),
     []
@@ -109,11 +97,20 @@ export function ParticleSphere({ count, interactive, reduced }: Props) {
   useFrame((state, delta) => {
     if (mat.current) mat.current.uniforms.uTime.value = state.clock.elapsedTime;
     if (!group.current) return;
-    group.current.rotation.y += delta * 0.05;
+
+    // continuous swirl
+    group.current.rotation.y += delta * 0.12;
+
+    // breathe: expand and contract — the motion you asked for
+    const breathe = reduced ? 1 : 1 + Math.sin(state.clock.elapsedTime * 0.6) * 0.05;
+    group.current.scale.setScalar(breathe);
+
+    // tilt so we read the spiral at an angle + gentle pointer parallax
+    const baseTilt = 0.5;
     if (interactive) {
       group.current.rotation.x = THREE.MathUtils.lerp(
         group.current.rotation.x,
-        state.pointer.y * 0.3,
+        baseTilt + state.pointer.y * 0.25,
         0.04
       );
       group.current.rotation.z = THREE.MathUtils.lerp(
@@ -121,13 +118,13 @@ export function ParticleSphere({ count, interactive, reduced }: Props) {
         state.pointer.x * 0.12,
         0.04
       );
-    } else if (!reduced) {
-      group.current.rotation.x = Math.sin(state.clock.elapsedTime * 0.2) * 0.1;
+    } else {
+      group.current.rotation.x = baseTilt;
     }
   });
 
   return (
-    <group ref={group}>
+    <group ref={group} rotation={[0.5, 0, 0]}>
       <points>
         <bufferGeometry>
           <bufferAttribute attach="attributes-position" args={[positions, 3]} />

@@ -43,6 +43,12 @@ export function Hero() {
         <div className="hero__glow" />
       </motion.div>
 
+      <div className="hero__pulses" aria-hidden="true">
+        <span />
+        <span />
+        <span />
+      </div>
+
       <motion.div
         className="hero__content shell"
         style={{ y: contentY, opacity: contentOpacity }}

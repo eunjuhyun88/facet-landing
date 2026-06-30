@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import { Canvas } from "@react-three/fiber";
 import { AdaptiveDpr } from "@react-three/drei";
 import { EffectComposer, Bloom, Vignette } from "@react-three/postprocessing";
-import { ParticleSphere } from "./ParticleSphere";
+import { Galaxy } from "./Galaxy";
 import { useIsMobile, usePrefersReducedMotion } from "../hooks/useMediaQuery";
 
 interface ExperienceProps {
@@ -15,7 +15,7 @@ export function Experience({ active }: ExperienceProps) {
   const reduced = usePrefersReducedMotion();
 
   const lite = isMobile || reduced;
-  const count = reduced ? 1200 : isMobile ? 2200 : 4800;
+  const count = reduced ? 2500 : isMobile ? 5000 : 12000;
 
   return (
     <Canvas
@@ -29,7 +29,7 @@ export function Experience({ active }: ExperienceProps) {
       <fog attach="fog" args={["#06070a", 6, 14]} />
 
       <Suspense fallback={null}>
-        <ParticleSphere count={count} interactive={!lite} reduced={reduced} />
+        <Galaxy count={count} interactive={!lite} reduced={reduced} />
 
         {/* Bloom is the premium glue — desktop only (too costly on phones). */}
         {!lite && (

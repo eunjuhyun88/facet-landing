@@ -1,6 +1,7 @@
 import { useLenis } from "./hooks/useLenis";
 import "./components.css";
 
+import { Intro } from "./components/Intro";
 import { Nav } from "./components/Nav";
 import { ScrollProgress } from "./components/ScrollProgress";
 import { Hero } from "./components/Hero";
@@ -19,6 +20,7 @@ export default function App() {
 
   return (
     <>
+      <Intro />
       <ScrollProgress />
       <Nav />
       <main>
