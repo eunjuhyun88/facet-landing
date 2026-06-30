@@ -1,0 +1,259 @@
+:root {
+  /* ---- palette ---- */
+  --bg: #07070b;
+  --bg-soft: #0c0c14;
+  --bg-elev: #12121d;
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.16);
+
+  --text: #f4f3f8;
+  --text-dim: #a4a2b3;
+  --text-faint: #6c6a7d;
+
+  --violet: #8b7bff;
+  --cyan: #5ee7d6;
+  --magenta: #ff5c9a;
+
+  --grad: linear-gradient(110deg, #8b7bff 0%, #5ee7d6 52%, #ff5c9a 100%);
+  --grad-soft: linear-gradient(110deg, rgba(139, 123, 255, 0.16), rgba(94, 231, 214, 0.16));
+
+  /* ---- type ---- */
+  --font-display: "Space Grotesk", "Pretendard Variable", system-ui, sans-serif;
+  --font-body: "Inter", "Pretendard Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* fluid scale */
+  --step--1: clamp(0.78rem, 0.74rem + 0.2vw, 0.88rem);
+  --step-0: clamp(0.95rem, 0.9rem + 0.25vw, 1.05rem);
+  --step-1: clamp(1.18rem, 1.05rem + 0.6vw, 1.5rem);
+  --step-2: clamp(1.6rem, 1.3rem + 1.4vw, 2.4rem);
+  --step-3: clamp(2.2rem, 1.6rem + 3vw, 3.8rem);
+  --step-4: clamp(2.9rem, 1.7rem + 6vw, 6.4rem);
+  --step-5: clamp(3.4rem, 1.6rem + 9vw, 8.5rem);
+
+  --maxw: 1240px;
+  --gutter: clamp(1.15rem, 0.6rem + 2.6vw, 3rem);
+  --radius: 18px;
+
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: auto; /* Lenis owns smooth scroll */
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: var(--step-0);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+/* a quiet animated aurora behind everything */
+body::before {
+  content: "";
+  position: fixed;
+  inset: -20vmax;
+  z-index: -2;
+  background:
+    radial-gradient(38vmax 38vmax at 18% 8%, rgba(139, 123, 255, 0.16), transparent 60%),
+    radial-gradient(34vmax 34vmax at 88% 22%, rgba(94, 231, 214, 0.12), transparent 60%),
+    radial-gradient(40vmax 40vmax at 60% 100%, rgba(255, 92, 154, 0.1), transparent 62%);
+  filter: blur(20px) saturate(120%);
+  animation: drift 26s var(--ease) infinite alternate;
+  pointer-events: none;
+}
+
+/* film grain */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  opacity: 0.045;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@keyframes drift {
+  0% { transform: translate3d(0, 0, 0) scale(1); }
+  100% { transform: translate3d(2%, -3%, 0) scale(1.08); }
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+img,
+svg,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+::selection {
+  background: rgba(139, 123, 255, 0.4);
+  color: #fff;
+}
+
+:lang(ko) {
+  font-family: var(--font-body);
+  word-break: keep-all;
+}
+
+/* ---------- layout helpers ---------- */
+.shell {
+  width: 100%;
+  max-width: var(--maxw);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+
+.section {
+  position: relative;
+  padding-block: clamp(4.5rem, 3rem + 8vw, 9rem);
+}
+
+.eyebrow {
+  font-family: var(--font-mono);
+  font-size: var(--step--1);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--text-faint);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+}
+.eyebrow::before {
+  content: "";
+  width: 1.8em;
+  height: 1px;
+  background: var(--line-strong);
+}
+
+.h-display {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+}
+
+.grad-text {
+  background: var(--grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.lead {
+  color: var(--text-dim);
+  font-size: var(--step-1);
+  line-height: 1.5;
+  max-width: 46ch;
+}
+
+/* ---------- buttons ---------- */
+.btn {
+  --pad-y: 0.85em;
+  --pad-x: 1.5em;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: var(--pad-y) var(--pad-x);
+  border-radius: 100px;
+  font-weight: 600;
+  font-size: var(--step-0);
+  letter-spacing: -0.01em;
+  transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease), background 0.4s var(--ease);
+  will-change: transform;
+}
+.btn-primary {
+  background: var(--grad);
+  color: #0a0a12;
+  box-shadow: 0 10px 40px -12px rgba(139, 123, 255, 0.6);
+}
+.btn-primary:hover {
+  box-shadow: 0 16px 50px -10px rgba(139, 123, 255, 0.75);
+}
+.btn-ghost {
+  border: 1px solid var(--line-strong);
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.02);
+}
+.btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+.btn:active {
+  transform: scale(0.97);
+}
+
+/* generic glass card */
+.card {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.012));
+  backdrop-filter: blur(8px);
+  overflow: hidden;
+}
+.card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(140deg, rgba(255, 255, 255, 0.25), transparent 40%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.hidden-vis {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* respect reduced motion globally */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  body::before {
+    animation: none;
+  }
+}

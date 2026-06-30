@@ -1,0 +1,30 @@
+{
+  "name": "facet-landing",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "FACET — a premium, motion-driven 3D landing page for an AI prompt library. Vite + React + Three.js, fully mobile-responsive.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@react-three/drei": "^10.1.2",
+    "@react-three/fiber": "^9.1.2",
+    "framer-motion": "^12.4.0",
+    "lenis": "^1.1.20",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "three": "^0.176.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@types/three": "^0.176.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.3",
+    "vite": "^6.1.0"
+  }
+}
